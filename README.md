@@ -4,7 +4,7 @@ Protocol documentation and reference implementation for serving Invisible Comput
 displays from your own machine.
 
 Invisible Computers displays can be pointed at a **local render server** instead of the
-cloud backend. During device setup in the app, choose "Set up a local device" and enter
+cloud backend. During device setup in the app, choose "Connect to local server" and enter
 the base URL of your server (for example `http://192.168.1.50:8080`). From then on the
 display fetches its pre-rendered frames exclusively from that URL — it never contacts
 the backend, receives no over-the-air firmware updates, and needs no account.
