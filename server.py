@@ -4,7 +4,7 @@ Serves a PNG file to an Invisible Computers display. The file is re-read on
 every request, so just overwrite it to change what the display shows.
 
 Usage:
-    python server.py image.png --display 7_5_inch --port 8080
+    python server.py image.png --display 7_5_inch --port 8080 --sleep-seconds 300
 
 Requires: pillow, numpy
 """
@@ -54,6 +54,7 @@ def main():
     parser.add_argument("image")
     parser.add_argument("--display", choices=RESOLUTIONS, default="7_5_inch")
     parser.add_argument("--port", type=int, default=8080)
+    parser.add_argument("--sleep-seconds", type=int, default=60)
     args = parser.parse_args()
 
     # Two-phase confirmation, like the backend: a render only counts as "seen"
@@ -71,6 +72,8 @@ def main():
                     body = buffer
                     state["unconfirmed"] = render_hash
                 self.send_response(200)
+                # On every response, empty ones too: without it the device sleeps 60 s.
+                self.send_header("Sleep-Seconds", str(args.sleep_seconds))
                 if args.display in DISPLAYS_WITH_TEMPERATURE_SENSOR:
                     measured = parse_qs(url.query).get("measured-temperature", ["22"])[0]
                     self.send_header("Temperature-To-Assume", str(round(float(measured))))

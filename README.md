@@ -18,8 +18,9 @@ contact info@invisible-computers.com for an expedited upgrade.
 
 ## Protocol
 
-The device wakes roughly every minute, connects to Wi-Fi, and makes one or two HTTP
-GET requests against the configured base URL. **Use plain `http://`.** 
+The device wakes up, connects to Wi-Fi, and makes one or two HTTP GET requests
+against the configured base URL. Then it sleeps — 60 seconds, unless the `/render`
+response says otherwise (see `Sleep-Seconds` below). **Use plain `http://`.** 
 (The device uses HTTPS when in non-local cloud mode.)
 
 ### `GET <base>/render`
@@ -47,6 +48,19 @@ the temperature you submit is the temperature that display refresh driver will a
 
 A local device sends no authentication headers.
 
+#### `Sleep-Seconds`
+
+Optional response header on `/render` (integer seconds): how long the device sleeps
+before its next wake-up. Send it on **every** `/render` response, including empty
+ones; a response without it makes the device sleep the default 60 seconds.
+
+The device follows the value exactly, without limits. Very short intervals cost power
+and load your server; very long ones delay every change you make, including a reset.
+A battery-powered display benefits most from longer intervals.
+
+Supported from firmware version 18 on the 7.5 inch display and version 7 on the
+10.2 inch display. Older firmware ignores the header and wakes every 60 seconds.
+
 ### `GET <base>/ack?software-version=<v>&device-type=<t>`
 
 The two query parameters describe the device's firmware version and panel hardware
@@ -73,10 +87,11 @@ request — overwrite the PNG to update the display.
 
 ```bash
 pip install pillow numpy
-python server.py image.png --display 7_5_inch --port 8080
+python server.py image.png --display 7_5_inch --port 8080 --sleep-seconds 300
 ```
 
-`--display` accepts `7_5_inch` or `10_2_inch`.
+`--display` accepts `7_5_inch` or `10_2_inch`. `--sleep-seconds` sets the wake-up
+interval (default 60).
 
 The image must exactly match the display resolution (e.g. 800×480). Any image mode
 works; it is converted to 1-bit with a threshold.
